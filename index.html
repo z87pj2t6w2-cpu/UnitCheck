@@ -54,7 +54,7 @@ input,select,textarea{width:100%;border:1px solid #d1d5db;border-radius:11px;pad
 <div id="modal" class="modal hidden"><div class="sheet"><div class="row"><h2>Draw Signature</h2><button class="btn secondary" onclick="closeSig()">Close</button></div><canvas id="canvas" class="signature"></canvas><div class="toolbar"><button class="btn secondary" onclick="clearSig()">Clear</button><button class="btn" onclick="saveSig()">Save</button></div></div></div>
 
 <script>
-const DB="unitcheck-cross-v6", rooms=["Entry / Hallway","Living Room","Kitchen","Bedroom 1","Bedroom 2","Bathroom 1","Bathroom 2","Laundry","HVAC","Balcony / Patio","Garage / Parking","Other"], items=["Walls","Flooring","Ceiling","Doors / Trim","Windows","Lighting","Fixtures / Appliances"], conditions=["Good","Fair","Damaged","Missing","N/A"], cats=["Damage","Cleaning","Maintenance","Missing Item","Safety"];
+const DB="unitcheck-cross-v7", rooms=["Entry / Hallway","Living Room","Kitchen","Bedroom 1","Bedroom 2","Bathroom 1","Bathroom 2","Laundry","HVAC","Balcony / Patio","Garage / Parking","Other"], items=["Walls","Flooring","Ceiling","Doors / Trim","Windows","Lighting","Fixtures / Appliances"], conditions=["Good","Fair","Damaged","Missing","N/A"], cats=["Damage","Cleaning","Maintenance","Missing Item","Safety"];
 let cur=null,state=[],roomPage=0,canvas,ctx,drawing=false;
 const $=x=>document.getElementById(x),uid=()=>crypto.randomUUID?.()||Date.now()+"-"+Math.random();
 function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -67,7 +67,7 @@ async function refresh(){state=await all();let a=state.flatMap(x=>x.rooms.flatMa
 async function persist(){await put(cur);await refresh();renderProperties()}
 async function renderProperties(){let vals=[...new Set((await all()).map(x=>x.property).filter(Boolean))].sort();$("propertyList").innerHTML=vals.map(v=>`<option value="${esc(v)}"></option>`).join("")}
 function newInspection(){cur=blank();roomPage=0;showEdit();render()}
-function edit(id){cur=state.find(x=>x.id===id);cur.rooms.forEach(r=>{if(r.name==="Kitchen"&&!r.items.some(i=>i.name==="Kitchen Cabinets"))r.items.push({id:uid(),name:"Kitchen Cabinets",condition:"Good",category:"Damage",notes:"",cost:0,flag:false,photos:[]})});roomPage=0;showEdit();render()}
+function edit(id){cur=state.find(x=>x.id===id);cur.rooms.forEach(r=>{r.items=r.items.filter(i=>i.name!=="Gas Meter");if(r.name==="Kitchen"&&!r.items.some(i=>i.name==="Kitchen Cabinets"))r.items.push({id:uid(),name:"Kitchen Cabinets",condition:"Good",category:"Damage",notes:"",cost:0,flag:false,photos:[]})});persist();roomPage=0;showEdit();render()}
 function showEdit(){$("home").classList.add("hidden");$("compare").classList.add("hidden");$("edit").classList.remove("hidden")}
 function showHome(){["edit","compare"].forEach(x=>$(x).classList.add("hidden"));$("home").classList.remove("hidden");refresh()}
 function goHome(){persist().then(showHome)}
@@ -86,7 +86,7 @@ function printPDF(){let w=open("","_blank");w.document.write("<pre style='white-
 function openCompare(){$("edit").classList.add("hidden");$("compare").classList.remove("hidden");let arr=state.filter(x=>x.id!==cur.id&&(x.unit===cur.unit||!cur.unit));$("compareSelect").innerHTML=arr.length?arr.map(x=>`<option value="${x.id}">${x.type} · ${esc(x.property)} · ${esc(x.unit)} · ${new Date(x.date).toLocaleDateString()}</option>`).join(""):'<option value="">No matching inspection</option>'}
 function renderCompare(){let o=state.find(x=>x.id===$("compareSelect").value);if(!o)return;let map=x=>Object.fromEntries(x.rooms.flatMap(r=>r.items.map(i=>[r.name+"|"+i.name,i]))),a=map(cur),b=map(o),keys=[...new Set([...Object.keys(a),...Object.keys(b)])];$("compareResults").innerHTML=keys.map(k=>{let x=a[k],y=b[k];return `<div class="card"><h3>${esc(k.replace("|"," — "))}</h3><div><b>${cur.type}</b>: ${x?.condition||"—"}${x?.notes?" · "+esc(x.notes):""}</div><div><b>${o.type}</b>: ${y?.condition||"—"}${y?.notes?" · "+esc(y.notes):""}</div></div>`}).join("")}
 function installHelp(){let ios=/iPad|iPhone|iPod/.test(navigator.userAgent),android=/Android/.test(navigator.userAgent);alert(ios?"Safari: tap Share → Add to Home Screen.":android?"Chrome: tap ⋮ → Add to Home screen (or Install app).":"Open this HTTPS site in a modern browser and use its Install/Add to Home Screen option.")}
-async function backup(){let payload={version:6,exportedAt:new Date().toISOString(),inspections:await all()};let b=new Blob([JSON.stringify(payload)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="unitcheck-backup.json";a.click()}
+async function backup(){let payload={version:7,exportedAt:new Date().toISOString(),inspections:await all()};let b=new Blob([JSON.stringify(payload)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="unitcheck-backup.json";a.click()}
 function restore(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=async()=>{try{let v=JSON.parse(r.result);for(let x of(v.inspections||[]))await put(x);await refresh()}catch{alert("Invalid backup.")}};r.readAsText(f)}
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});refresh().then(renderProperties);
 </script></body></html>
