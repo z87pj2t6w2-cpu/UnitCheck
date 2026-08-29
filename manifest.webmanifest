@@ -6,7 +6,5 @@
   "display": "standalone",
   "orientation": "any",
   "background_color": "#f3f5f8",
-  "theme_color": "#111827",
-  "description": "Cross-platform apartment move-in and move-out inspection app.",
-  "icons": []
+  "theme_color": "#111827"
 }
