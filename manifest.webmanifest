@@ -1,0 +1,12 @@
+{
+  "name": "UnitCheck \u2014 Apartment Inspections",
+  "short_name": "UnitCheck",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f3f5f8",
+  "theme_color": "#111827",
+  "description": "Cross-platform apartment move-in and move-out inspection app.",
+  "icons": []
+}
