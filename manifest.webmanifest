@@ -1,10 +1,1 @@
-{
-  "name": "UnitCheck \u2014 Apartment Inspections",
-  "short_name": "UnitCheck",
-  "start_url": "./",
-  "scope": "./",
-  "display": "standalone",
-  "orientation": "any",
-  "background_color": "#f3f5f8",
-  "theme_color": "#111827"
-}
+{"name":"UnitCheck v8","short_name":"UnitCheck","start_url":"./","display":"standalone","background_color":"#f5f5f7","theme_color":"#0a84ff","icons":[]}
